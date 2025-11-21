@@ -12,7 +12,9 @@ export function generateAndSavePuzzles() {
   const clearExisting = true;
   if (clearExisting) {
     db.prepare('DELETE FROM puzzles').run();
-    console.log('🗑️  Cleared existing puzzles\n');
+    // Reset the AUTOINCREMENT counter to start IDs from 1
+    db.prepare('DELETE FROM sqlite_sequence WHERE name = ?').run('puzzles');
+    console.log('🗑️  Cleared existing puzzles and reset ID counter\n');
   }
 
   const difficulties: Difficulty[] = ['easy', 'medium', 'hard'];

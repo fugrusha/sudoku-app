@@ -28,7 +28,6 @@ export default function GamePage() {
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
   const [initialBoard, setInitialBoard] = useState<Board | null>(null);
   const [selectedCell, setSelectedCell] = useState<{ row: number; col: number } | null>(null);
-  const [showNumberPicker, setShowNumberPicker] = useState(false);
   const [showResult, setShowResult] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [resultMessage, setResultMessage] = useState('');
@@ -150,7 +149,6 @@ export default function GamePage() {
 
   const handleCellClick = (row: number, col: number) => {
     setSelectedCell({ row, col });
-    setShowNumberPicker(true);
     setShowHint(false);
   };
 
@@ -265,6 +263,7 @@ export default function GamePage() {
   const filledCells = gameHistory.currentBoard.flat().filter(cell => cell !== 0).length;
 
   return (
+
     <div className="game-page-container">
       <div className="game-header">
         <div className="game-header-top">
@@ -326,6 +325,13 @@ export default function GamePage() {
         </div>
       )}
 
+      {/* Number Picker - Always visible below the grid */}
+      <NumberPicker
+        onSelectNumber={handleSelectNumber}
+        onClear={handleClearCell}
+        selectedCell={selectedCell}
+      />
+
       {/* Submit button for non-Telegram environments */}
       {isComplete && !tg && (
         <div className="game-actions">
@@ -337,17 +343,6 @@ export default function GamePage() {
             {isValidating ? 'Checking...' : 'Submit Solution'}
           </button>
         </div>
-      )}
-
-      {showNumberPicker && selectedCell && (
-        <NumberPicker
-          onSelectNumber={handleSelectNumber}
-          onClear={handleClearCell}
-          onClose={() => {
-            setShowNumberPicker(false);
-            setSelectedCell(null);
-          }}
-        />
       )}
 
       {showResult && (
