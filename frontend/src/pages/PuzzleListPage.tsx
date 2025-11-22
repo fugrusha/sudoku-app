@@ -33,6 +33,10 @@ export default function PuzzleListPage() {
     navigate(`/puzzle/${puzzleId}`);
   };
 
+  const handleLeaderboardClick = () => {
+    navigate('/leaderboard');
+  };
+
   if (loading) {
     return (
       <div className="puzzle-list-container">
@@ -62,8 +66,15 @@ export default function PuzzleListPage() {
 
   return (
     <div className="puzzle-list-container">
-      <h1 className="puzzle-list-title">Sudoku Puzzles</h1>
-      <p className="puzzle-list-subtitle">Choose a puzzle to solve</p>
+      <div className="puzzle-list-header">
+        <div>
+          <h1 className="puzzle-list-title">Sudoku Puzzles</h1>
+          <p className="puzzle-list-subtitle">Choose a puzzle to solve</p>
+        </div>
+        <button className="leaderboard-nav-button" onClick={handleLeaderboardClick}>
+          🏆 Leaderboard
+        </button>
+      </div>
 
       {difficulties.map((difficulty) => {
         const puzzleList = puzzles[difficulty];

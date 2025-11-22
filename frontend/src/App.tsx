@@ -3,6 +3,8 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { useTelegram } from './hooks/useTelegram';
 import PuzzleListPage from './pages/PuzzleListPage';
 import GamePage from './pages/GamePage';
+import LeaderboardPage from './pages/LeaderboardPage';
+import TelegramTestPage from './pages/TelegramTestPage';
 import './styles/App.css';
 
 function App() {
@@ -29,6 +31,8 @@ function App() {
       <Routes>
         <Route path="/" element={<PuzzleListPage />} />
         <Route path="/puzzle/:id" element={<GamePage />} />
+        <Route path="/leaderboard" element={<LeaderboardPage />} />
+        <Route path="/telegram-test" element={<TelegramTestPage />} />
       </Routes>
     </Router>
   );

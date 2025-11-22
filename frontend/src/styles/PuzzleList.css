@@ -4,19 +4,49 @@
   padding: 20px;
 }
 
+.puzzle-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  gap: 1rem;
+}
+
 .puzzle-list-title {
   font-size: 28px;
   font-weight: bold;
-  text-align: center;
   margin-bottom: 8px;
   color: var(--tg-theme-text-color, #000);
 }
 
 .puzzle-list-subtitle {
   font-size: 16px;
-  text-align: center;
-  margin-bottom: 32px;
+  margin: 0;
   color: var(--tg-theme-hint-color, #999);
+}
+
+.leaderboard-nav-button {
+  background: linear-gradient(135deg, var(--tg-theme-button-color, #3390ec) 0%, #5fa3ef 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(51, 144, 236, 0.3);
+}
+
+.leaderboard-nav-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(51, 144, 236, 0.4);
+}
+
+.leaderboard-nav-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(51, 144, 236, 0.3);
 }
 
 .difficulty-section {
@@ -106,8 +136,23 @@
     padding: 16px;
   }
 
+  .puzzle-list-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
   .puzzle-list-title {
     font-size: 24px;
+    text-align: center;
+  }
+
+  .puzzle-list-subtitle {
+    text-align: center;
+  }
+
+  .leaderboard-nav-button {
+    width: 100%;
   }
 
   .puzzle-grid {
