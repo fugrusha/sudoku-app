@@ -1,5 +1,7 @@
 import { Request, Response } from 'express';
 import { PuzzleModel } from '../models/Puzzle.js';
+import { LeaderboardService } from '../services/leaderboardService.js';
+import db from '../config/database.js';
 
 export class PuzzleController {
   // Get all puzzles grouped by difficulty
@@ -56,7 +58,7 @@ export class PuzzleController {
   static validateSolution(req: Request, res: Response) {
     try {
       const id = parseInt(req.params.id);
-      const { solution } = req.body;
+      const { solution, telegramUserId, timeSpent, userInfo } = req.body;
 
       if (isNaN(id)) {
         return res.status(400).json({ error: 'Invalid puzzle ID' });
@@ -73,9 +75,36 @@ export class PuzzleController {
 
       const isValid = PuzzleModel.validateSolution(id, solution);
 
+      // If valid and user info provided, record completion
+      let completionResult = null;
+      if (isValid && telegramUserId && timeSpent !== undefined) {
+        // Get puzzle difficulty
+        const puzzle = db.prepare('SELECT difficulty FROM puzzles WHERE id = ?').get(id) as { difficulty: 'easy' | 'medium' | 'hard' };
+
+        if (puzzle) {
+          completionResult = LeaderboardService.recordCompletion(
+            telegramUserId,
+            id,
+            timeSpent,
+            puzzle.difficulty,
+            userInfo
+          );
+        }
+      }
+
       return res.json({
         valid: isValid,
-        message: isValid ? 'Congratulations! Solution is correct!' : 'Solution is incorrect. Try again!'
+        message: isValid ? 'Congratulations! Solution is correct!' : 'Solution is incorrect. Try again!',
+        ...(completionResult && {
+          points: completionResult.totalPoints,
+          pointsBreakdown: {
+            puzzlePoints: completionResult.points,
+            milestoneBonus: completionResult.milestoneBonus
+          },
+          rank: completionResult.rank,
+          totalUsers: completionResult.totalUsers,
+          puzzlesCompleted: completionResult.puzzlesCompleted
+        })
       });
     } catch (error) {
       console.error('Error validating solution:', error);

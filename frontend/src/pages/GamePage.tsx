@@ -13,6 +13,8 @@ import { fetchPuzzleById, validateSolution } from '../utils/api';
 import { isBoardComplete, copyBoard } from '../utils/sudoku';
 import '../styles/GamePage.css';
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+
 interface SavedGameState {
   board: Board;
   seconds: number;
@@ -22,7 +24,7 @@ interface SavedGameState {
 export default function GamePage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { tg } = useTelegram();
+  const { tg, user } = useTelegram();
   const timer = useTimer(false);
 
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
@@ -202,11 +204,52 @@ export default function GamePage() {
       timer.pause();
       const result = await validateSolution(parseInt(id), gameHistory.currentBoard);
       setIsSuccess(result.valid);
-      setResultMessage(
-        result.valid
-          ? `${result.message} Time: ${timer.formattedTime}`
-          : result.message
-      );
+
+      let displayMessage = result.valid
+        ? `${result.message} Time: ${timer.formattedTime}`
+        : result.message;
+
+      // If valid and user is logged in, send completion to leaderboard
+      if (result.valid && user?.id && puzzle) {
+        try {
+          const completionResponse = await fetch(`${API_BASE_URL}/progress/complete`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              telegramUserId: user.id.toString(),
+              puzzleId: parseInt(id),
+              timeSpentSeconds: timer.seconds,
+              difficulty: puzzle.difficulty,
+              userInfo: {
+                username: user.username,
+                first_name: user.first_name,
+                last_name: user.last_name,
+              },
+            }),
+          });
+
+          if (completionResponse.ok) {
+            const completionData = await completionResponse.json();
+            if (completionData.success && completionData.data) {
+              const { points, milestoneBonus, rank } = completionData.data;
+              displayMessage += `\n\n✨ +${points} points earned!`;
+              if (milestoneBonus > 0) {
+                displayMessage += `\n🎉 Milestone bonus: +${milestoneBonus} points!`;
+              }
+              if (rank) {
+                displayMessage += `\n🏆 Your rank: #${rank}`;
+              }
+            }
+          }
+        } catch (leaderboardErr) {
+          console.error('Error recording completion to leaderboard:', leaderboardErr);
+          // Don't fail the whole submission if leaderboard fails
+        }
+      }
+
+      setResultMessage(displayMessage);
       setShowResult(true);
 
       // Clear saved state on completion
