@@ -11,7 +11,8 @@
     "db:generate": "tsx src/utils/generatePuzzles.ts",
     "test:sudoku": "tsx src/utils/testSudoku.ts",
     "test:leaderboard": "tsx src/utils/testLeaderboard.ts",
-    "test:api": "tsx src/utils/testLeaderboardAPI.ts"
+    "test:api": "tsx src/utils/testLeaderboardAPI.ts",
+    "test:phase4": "tsx src/utils/testPhase4.ts"
   },
   "dependencies": {
     "better-sqlite3": "^11.5.0",

@@ -3,11 +3,13 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTelegram } from '../hooks/useTelegram';
 import { useGameHistory } from '../hooks/useGameHistory';
 import { useTimer } from '../hooks/useTimer';
+import { useToast } from '../hooks/useToast';
 import { useLocalStorage, removeFromLocalStorage } from '../hooks/useLocalStorage';
 import GameBoard from '../components/GameBoard';
 import NumberPicker from '../components/NumberPicker';
 import ResultModal from '../components/ResultModal';
 import GameControls from '../components/GameControls';
+import Toast from '../components/Toast';
 import { Board, Puzzle } from '../types/sudoku';
 import { fetchPuzzleById, validateSolution } from '../utils/api';
 import { isBoardComplete, copyBoard } from '../utils/sudoku';
@@ -26,6 +28,7 @@ export default function GamePage() {
   const navigate = useNavigate();
   const { tg, user } = useTelegram();
   const timer = useTimer(false);
+  const { toasts, showToast, hideToast } = useToast();
 
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
   const [initialBoard, setInitialBoard] = useState<Board | null>(null);
@@ -241,6 +244,16 @@ export default function GamePage() {
               if (rank) {
                 displayMessage += `\n🏆 Your rank: #${rank}`;
               }
+
+              // Show toast notification with points breakdown
+              showToast({
+                title: 'Puzzle Completed!',
+                message: `Great job! You completed the puzzle in ${timer.formattedTime}`,
+                points: points,
+                milestoneBonus: milestoneBonus > 0 ? milestoneBonus : undefined,
+                type: 'success',
+                duration: 6000,
+              });
             }
           }
         } catch (leaderboardErr) {
@@ -396,6 +409,21 @@ export default function GamePage() {
           onBackToList={handleBackToList}
         />
       )}
+
+      {/* Toast Notifications */}
+      {toasts.map((toast) => (
+        <Toast
+          key={toast.id}
+          title={toast.title}
+          message={toast.message}
+          points={toast.points}
+          milestoneBonus={toast.milestoneBonus}
+          rankChange={toast.rankChange}
+          type={toast.type}
+          duration={toast.duration}
+          onClose={() => hideToast(toast.id)}
+        />
+      ))}
     </div>
   );
 }

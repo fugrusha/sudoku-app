@@ -1,59 +1,14 @@
 import { useEffect, useState } from 'react';
+import type { TelegramWebApp, TelegramUser } from '../types/telegram';
 
-interface TelegramWebApp {
-  ready: () => void;
-  expand: () => void;
-  close: () => void;
-  MainButton: {
-    text: string;
-    color: string;
-    textColor: string;
-    isVisible: boolean;
-    isActive: boolean;
-    show: () => void;
-    hide: () => void;
-    enable: () => void;
-    disable: () => void;
-    setText: (text: string) => void;
-    onClick: (callback: () => void) => void;
-    offClick: (callback: () => void) => void;
-  };
-  BackButton: {
-    isVisible: boolean;
-    show: () => void;
-    hide: () => void;
-    onClick: (callback: () => void) => void;
-    offClick: (callback: () => void) => void;
-  };
-  themeParams: {
-    bg_color?: string;
-    text_color?: string;
-    hint_color?: string;
-    link_color?: string;
-    button_color?: string;
-    button_text_color?: string;
-    secondary_bg_color?: string;
-  };
-  initDataUnsafe: {
-    user?: {
-      id: number;
-      first_name: string;
-      last_name?: string;
-      username?: string;
-    };
-  };
-}
-
-declare global {
-  interface Window {
-    Telegram?: {
-      WebApp: TelegramWebApp;
-    };
-  }
-}
-
+/**
+ * Telegram WebApp Hook
+ * Provides access to Telegram WebApp API and user data
+ * Implements Phase 5: Telegram Integration requirements
+ */
 export function useTelegram() {
   const [tg, setTg] = useState<TelegramWebApp | null>(null);
+  const [user, setUser] = useState<TelegramUser | null>(null);
 
   useEffect(() => {
     const telegram = window.Telegram?.WebApp;
@@ -62,12 +17,79 @@ export function useTelegram() {
       telegram.ready();
       telegram.expand();
       setTg(telegram);
+
+      // Extract user data
+      if (telegram.initDataUnsafe?.user) {
+        setUser(telegram.initDataUnsafe.user);
+      }
     }
   }, []);
 
+  /**
+   * Check if running inside Telegram
+   */
+  const isInTelegram = !!tg;
+
+  /**
+   * Get user ID as string (for API calls)
+   */
+  const getUserId = (): string | null => {
+    return user?.id?.toString() || null;
+  };
+
+  /**
+   * Get user display name
+   */
+  const getUserDisplayName = (): string => {
+    if (!user) return 'Guest';
+
+    if (user.username) return `@${user.username}`;
+
+    const parts = [user.first_name, user.last_name].filter(Boolean);
+    return parts.join(' ') || `User ${user.id}`;
+  };
+
+  /**
+   * Get user info formatted for API
+   */
+  const getUserInfo = () => {
+    if (!user) return null;
+
+    return {
+      username: user.username,
+      first_name: user.first_name,
+      last_name: user.last_name,
+      photo_url: user.photo_url
+    };
+  };
+
+  /**
+   * Trigger haptic feedback
+   */
+  const hapticFeedback = (type: 'light' | 'medium' | 'heavy' = 'medium') => {
+    if (tg?.HapticFeedback) {
+      tg.HapticFeedback.impactOccurred(type);
+    }
+  };
+
+  /**
+   * Show notification haptic
+   */
+  const hapticNotification = (type: 'error' | 'success' | 'warning') => {
+    if (tg?.HapticFeedback) {
+      tg.HapticFeedback.notificationOccurred(type);
+    }
+  };
+
   return {
     tg,
-    user: tg?.initDataUnsafe?.user,
+    user,
+    isInTelegram,
+    getUserId,
+    getUserDisplayName,
+    getUserInfo,
+    hapticFeedback,
+    hapticNotification,
     themeParams: tg?.themeParams || {},
   };
 }

@@ -5,6 +5,7 @@ import { initializeDatabase } from './config/database.js';
 import { runMigrations } from './config/migrations.js';
 import puzzleRoutes from './routes/puzzleRoutes.js';
 import leaderboardRoutes from './routes/leaderboardRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 import { SchedulerService } from './services/schedulerService.js';
 
 // Load environment variables
@@ -32,6 +33,7 @@ app.get('/health', (_req, res) => {
 // Routes
 app.use('/api/puzzles', puzzleRoutes);
 app.use('/api', leaderboardRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Error handling middleware
 app.use((err: Error, _req: express.Request, res: express.Response) => {

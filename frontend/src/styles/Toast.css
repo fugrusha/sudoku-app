@@ -1,0 +1,309 @@
+/* Toast Container */
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  max-width: 400px;
+  width: calc(100% - 40px);
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  z-index: 9999;
+  animation: toast-slide-in 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  overflow: hidden;
+}
+
+/* Toast Types */
+.toast-success {
+  border-left: 4px solid #4caf50;
+}
+
+.toast-info {
+  border-left: 4px solid #2196f3;
+}
+
+.toast-warning {
+  border-left: 4px solid #ff9800;
+}
+
+.toast-error {
+  border-left: 4px solid #f44336;
+}
+
+/* Toast Content */
+.toast-content {
+  padding: 16px;
+  position: relative;
+}
+
+/* Toast Header */
+.toast-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.toast-icon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.toast-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #333;
+}
+
+/* Toast Message */
+.toast-message {
+  margin: 0 0 12px 32px;
+  font-size: 14px;
+  color: #666;
+  line-height: 1.5;
+}
+
+/* Points Display */
+.toast-points {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 12px 0;
+  padding: 12px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+  animation: points-pulse 0.6s ease-out;
+}
+
+.points-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+}
+
+.points-value {
+  font-size: 28px;
+  font-weight: 900;
+  color: white;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Milestone Bonus */
+.toast-milestone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  border-radius: 10px;
+  animation: milestone-bounce 0.8s ease-out;
+}
+
+.milestone-icon {
+  font-size: 20px;
+}
+
+.milestone-text {
+  font-size: 14px;
+  font-weight: 700;
+  color: white;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* Rank Change */
+.toast-rank {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 12px 0;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+  border-radius: 10px;
+  animation: rank-slide 0.5s ease-out;
+}
+
+.toast-rank.rank-improved {
+  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+}
+
+.rank-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+.rank-change {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 900;
+  color: #333;
+}
+
+.rank-arrow {
+  font-size: 20px;
+  animation: rank-arrow-bounce 0.6s ease-out infinite alternate;
+}
+
+.rank-improved .rank-arrow {
+  color: #4caf50;
+}
+
+/* Progress Bar */
+.toast-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.toast-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  width: 100%;
+  transform-origin: left;
+}
+
+/* Close Button */
+.toast-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: transparent;
+  border: none;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  color: #999;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.toast-close:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #333;
+}
+
+.toast-close:active {
+  transform: scale(0.9);
+}
+
+/* Animations */
+@keyframes toast-slide-in {
+  from {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes points-pulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes milestone-bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-10px);
+  }
+  50% {
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes rank-slide {
+  from {
+    transform: translateX(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes rank-arrow-bounce {
+  from {
+    transform: translateY(-2px);
+  }
+  to {
+    transform: translateY(2px);
+  }
+}
+
+/* Mobile Responsive */
+@media (max-width: 480px) {
+  .toast {
+    top: 10px;
+    right: 10px;
+    width: calc(100% - 20px);
+    max-width: none;
+  }
+
+  .toast-title {
+    font-size: 16px;
+  }
+
+  .toast-message {
+    font-size: 13px;
+  }
+
+  .points-value {
+    font-size: 24px;
+  }
+
+  .rank-change {
+    font-size: 16px;
+  }
+}
+
+/* Multiple Toasts Stack */
+.toast:nth-child(2) {
+  top: 100px;
+}
+
+.toast:nth-child(3) {
+  top: 180px;
+}
+
+.toast:nth-child(4) {
+  top: 260px;
+}
