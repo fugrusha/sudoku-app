@@ -36,7 +36,7 @@ app.use('/api', leaderboardRoutes);
 app.use('/api/admin', adminRoutes);
 
 // Error handling middleware
-app.use((err: Error, _req: express.Request, res: express.Response) => {
+app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error('Error:', err.stack);
   res.status(500).json({ error: 'Something went wrong!' });
 });
